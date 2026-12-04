@@ -329,6 +329,12 @@
       "source_ref": "0.2.0"
     },
     {
+      "name": "game-roblox-playtest",
+      "origin": "Original Game Factory Kit instructions",
+      "license": "MIT",
+      "source_ref": "2026-12-04"
+    },
+    {
       "name": "game-roblox-art-director",
       "origin": "Original Game Factory Kit instructions",
       "license": "MIT",
@@ -448,6 +454,7 @@
       "game-platform-port",
       "scenario-roblox-expert",
       "scenario-roblox-performance",
+      "game-roblox-playtest",
       "game-roblox-art-director",
       "scenario-roblox-environment"
     ],
@@ -534,6 +541,7 @@
       "web-3d-asset-pipeline",
       "three-webgl-game",
       "game-playtest",
+      "game-roblox-playtest",
       "game-roblox-art-director",
       "scenario-roblox-environment"
     ]

@@ -81,13 +81,14 @@ function routeSkills(plan,stage) {
   switch(stage) {
     case "build": return ["game-ui-design",...(plan.engine==="Roblox"?["game-roblox-art-director","game-roblox-ui","game-roblox-visual-team","scenario-roblox-expert",...(three?["scenario-roblox-environment"]:[])]:[]),"game-audio","game-asset-pipeline",...(web?["playwright"]:[]),
       ...(web && !three?phaserSkills:[]),...(web && three?["three-webgl-game","web-3d-asset-pipeline"]:[]),...(three?["blender-core"]:[]),...(mobile?["game-mobile"]:[])];
-    case "qa": return [...specialist,...(plan.engine==="Roblox"?["game-roblox-art-director","game-roblox-ui","game-roblox-visual-team","scenario-roblox-expert","scenario-roblox-performance",...(three?["scenario-roblox-environment"]:[])]:[]),...(web?["playwright"]:[]),...(mobile?["game-mobile"]:[]),
+    case "qa": return [...specialist,...(plan.engine==="Roblox"?["game-roblox-playtest","game-roblox-art-director","game-roblox-ui","game-roblox-visual-team","scenario-roblox-expert","scenario-roblox-performance",...(three?["scenario-roblox-environment"]:[])]:[]),...(web?["playwright"]:[]),...(mobile?["game-mobile"]:[]),
       ...(web && three?["game-playtest"]:[]),...(three?["blender-asset-qa","blender-game-optimization"]:[])];
     case "finish": return ["game-qa",...specialist,...(plan.engine==="Roblox"?["game-roblox-art-director"]:[]),...(web?["playwright"]:[]),...(mobile?["game-mobile"]:[]),
       ...(three?["blender-export-pipelines"]:[])];
   }
 }
 function matchesPlatform(plan,stage,name) {
+  if(name==="game-roblox-playtest")return !!plan?.platform && plan.engine==="Roblox" && stage==="qa";
   if(name==="game-roblox-visual-team")return !!plan?.platform && plan.engine==="Roblox";
   if(name==="game-3d-props")return !plan?.platform || (plan.platform.dimension==="3D" && ["HTML / Web","Unity","Roblox"].includes(plan.engine));
   if(["three-webgl-game","web-3d-asset-pipeline","game-playtest"].includes(name))return !plan?.platform || (plan.engine==="HTML / Web" && plan.platform.dimension==="3D");
