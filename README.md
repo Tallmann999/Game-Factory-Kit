@@ -1,6 +1,6 @@
 # Game Factory Kit
 
-Набор для Codex, который помогает превратить игровую идею в короткий проверяемый MVP. Внутри **56 скиллов**: исследование рынка и референсов, геймдизайн, Web, Unity, Roblox, арт, Blender, анимация, UI, звук, маркетинг и QA.
+Набор для Codex, который помогает превратить игровую идею в короткий проверяемый MVP. Внутри **57 скиллов**: исследование рынка и референсов, геймдизайн, Web, Unity, Roblox, арт, Blender, анимация, UI, звук, маркетинг и QA.
 
 ## Начать игру через конструктор
 
@@ -45,6 +45,8 @@ python scripts/kit.py install --project "D:\Games\MyGame" --profile web
 Для UI Roblox профиль `roblox` включает `game-roblox-ui`: [стиль, спецификация и генерация GUI](skills/game-roblox-ui/SKILL.md). Модуль подключается к визуальному этапу, сборке и QA только при выборе Roblox.
 
 Для общего визуального стиля Roblox используйте [game-roblox-art-director](skills/game-roblox-art-director/SKILL.md): он согласует палитру мира и UI, материалы, свет и композицию в одном документе игры. Окружение и свет реализует [scenario-roblox-environment](skills/scenario-roblox-environment/SKILL.md). Оба входят в профили `roblox` и `full`; конструктор подключает их по выбранной платформе. Пример запроса: «Используй $game-roblox-art-director: согласуй цвета сцены и HUD, материалы и освещение, затем проверь одинаковые игровые ракурсы».
+
+В Roblox QA доступен [game-roblox-playtest](skills/game-roblox-playtest/SKILL.md) (профили `roblox` и `full`). Пример: «Игра запускается, но новички не доходят до первого апгрейда. Используй $game-roblox-playtest». Codex предложит один тест и дождётся разрешения; аналитику читает без изменения игры.
 
 ### 3D-предметы по запросу
 

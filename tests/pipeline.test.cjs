@@ -96,6 +96,26 @@ test("platform choice routes build and QA without leaking skills between engines
   assert.ok(!extraSkills(build,p).some(name=>name.startsWith("scenario-roblox-")));
 });
 
+test("Roblox diagnostic reaches QA only and asks before checking",()=>{
+  const plan=initialPlan(), skill="game-roblox-playtest";
+  const qa=plan.nodes.find(n=>n.id==="qa"), build=plan.nodes.find(n=>n.id==="build");
+  qa.skills=[...(qa.skills??[]),skill];
+  build.skills=[...(build.skills??[]),skill];
+  assert.ok(!extraSkills(qa,plan).includes(skill));
+  for (const dimension of ["2D","3D"]) {
+    choosePlatform(plan,"Roblox","Компьютер",dimension);
+    assert.ok(extraSkills(qa,plan).includes(skill));
+    assert.ok(!extraSkills(build,plan).includes(skill));
+    assert.match(briefing(plan),/Подключить скилл: game-roblox-playtest/);
+    assert.match(composition(qa,extraSkills(qa,plan)).find(item=>item.name===skill).task,/ждёт разрешения/);
+  }
+  for (const engine of ["Unity","HTML / Web"]) {
+    choosePlatform(plan,engine,"Компьютер","3D");
+    assert.ok(!extraSkills(qa,plan).includes(skill));
+    assert.doesNotMatch(briefing(plan),/Подключить скилл: game-roblox-playtest/);
+  }
+});
+
 test("Roblox visual team reaches the board, build and QA briefs only for a confirmed Roblox route",()=>{
   const plan=initialPlan(),skill="game-roblox-visual-team";
   const stages=["board","build","qa"];

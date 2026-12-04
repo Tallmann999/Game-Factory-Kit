@@ -107,11 +107,13 @@ function makePrompt(plan,node,analysis,task) {
   const inputs=plan.edges.filter(e=>e.to===node.id).map(e=>plan.nodes.find(n=>n.id===e.from));
   const docs=new Set([...(analysis.stages[node.id].documents||[]),...inputs.flatMap(n=>analysis.stages[n.id].documents),
     ...(analysis.stages.idea?.documents||[]),...(analysis.stages.concept?.documents||[])]);
+  const skills=extraSkills(node,plan);
   return ["Выполни один шаг этапа «"+node.title+"» в текущей папке игры. Задание автора:",task,
     "Описание этапа: "+node.description,"Критерий завершения ВСЕГО этапа: "+node.result,
-    "Скиллы: "+[node.agent,...extraSkills(node,plan)].join(", ")+". Прочитай инструкции нужного скилла в проекте, в установленных навыках или в клоне из .game-factory/kit-location.txt.",
+    "Скиллы: "+[node.agent,...skills].join(", ")+". Прочитай инструкции нужного скилла в проекте, в установленных навыках или в клоне из .game-factory/kit-location.txt.",
     "Платформа: "+platformLabel(plan)+". Правило вопросов: "+policies[node.policy]+". Нажатие кнопки подтверждает старт этого шага.",
     ...assetOffer(plan,node),
+    skills.includes("game-roblox-playtest")?"Если нужна диагностика запуска или воронки Roblox, предложи одну конкретную проверку. Кнопка запуска этапа не разрешает эту проверку: до ответа автора верни waiting, не запускай Studio Play и не читай аналитику.":"",
     plan.workflowVersion===2?"Соблюдай порядок нового проекта из game-creator/SKILL.md. Прочитай docs/game/state.json, если он есть. Запиши решение и его поле состояния только после ответа автора. Если для решения нужен ответ, верни waiting с конкретными вариантами.":"",
     "Исходные документы: "+([...docs].join("\n")||"найди в проекте"),"Входы: "+inputs.map(n=>n.title+" — "+(n.report||n.result)).join("\n"),
     "Текущий результат: "+(node.report||"пока нет")+". Прогресс этапа: "+analysis.stages[node.id].percent+"%.",
