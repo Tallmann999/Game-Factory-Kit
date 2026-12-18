@@ -66,9 +66,14 @@
   <details class="stage-evidence" id="featureDetails" hidden><summary id="featureSummary">Фичи MVP</summary><ul id="featureRows"></ul></details>
   <section class="stage-evidence"><h3>Что осталось сделать</h3><ul id="remainingList"></ul>
   <label>Следующий шаг<textarea name="remaining" rows="2" maxlength="3000"></textarea></label></section>
+  <section id="interviewPanel" class="stage-evidence" hidden>
+    <h3>Интервью по концепту</h3>
+    <p id="interviewHint"></p>
+    <button id="runInterview" class="green" type="button">Собрать и открыть интервью</button>
+  </section>
   <div id="stageRunInfo" class="run-info" role="status"></div>
   <p class="error" id="detailError" role="alert"></p>
-  <div class="actions"><button type="button" class="danger" id="remove">Удалить этап</button><button type="submit">Сохранить</button><button id="runStage" type="submit" hidden>Запустить автоматически</button><button id="desktopStage" class="green" type="submit" hidden>Работать в чате Codex ↗</button></div>
+  <div class="actions"><button type="button" class="danger" id="remove">Удалить этап</button><button type="submit">Сохранить</button><button type="submit" id="submitInterview" hidden></button><button id="runStage" type="submit" hidden>Запустить автоматически</button><button id="desktopStage" class="green" type="submit" hidden>Работать в чате Codex ↗</button></div>
 </form></dialog>
 <dialog id="auditDialog"><div class="dialog-head"><h2>Аудит проекта</h2><button class="close" aria-label="Закрыть">×</button></div><p>Codex проверит документы, сцены и отчёты этой игры. В карточках появятся найденные подтверждения и оставшиеся шаги.</p><div class="run-info" id="auditRunInfo" role="status"></div><p class="error" id="auditError" role="alert"></p><div class="actions"><button id="runAudit">Запустить автоматически</button><button class="green" id="desktopAudit">Работать в чате Codex ↗</button></div></dialog>
 <dialog id="projectHelp"><div class="dialog-head"><h2>Подключить игру</h2><button type="button" class="close" aria-label="Закрыть">×</button></div><p>В чате проекта скажите «Покажи конструктор». Для запуска вручную откройте терминал в папке набора и укажите папку своей игры.</p><pre>node scripts/project.cjs "путь/к/игре"</pre><p>Откройте адрес из терминала. Конструктор прочитает документы этой игры и сохранит схему в её папке.</p></dialog>

@@ -333,6 +333,7 @@ $("viewport").onkeydown=evt=>{
     evt.preventDefault(); plan.edges=plan.edges.filter(e=>e.id!==selectedWire); selectedWire=null; changed("Связь удалена.");
   }
 };
+$("runInterview").onclick=()=>form.requestSubmit($("submitInterview"));
 form.onsubmit=async evt=>{
   evt.preventDefault();const original=pendingNew||nodeById(editing), n={...original};
   for(const field of ["title","agent","description","status","result","policy","report"]) n[field]=form.elements[field].value.trim();
@@ -356,6 +357,9 @@ form.onsubmit=async evt=>{
   n.remaining=form.elements.remaining.value.trim();
   const next={...plan,nodes};
   try {checkDiagram(next);ordered(next);} catch(error) {$("detailError").textContent=error.message;return;}
+  if(evt.submitter?.id==="submitInterview"){
+    await launchStep(next,n.id,runtimeStatus?.available===false?"desktop":"auto","interview");return;
+  }
   if(["runStage","desktopStage"].includes(evt.submitter?.id)){
     await launchStep(next,n.id,evt.submitter.id==="desktopStage"?"desktop":"auto");return;
   }

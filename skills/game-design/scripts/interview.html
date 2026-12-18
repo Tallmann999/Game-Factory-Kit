@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Интервью по концепту</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--ink:#f0f4f3;--dim:#afc0c6;--line:#33444b;--panel:#19252c;--mint:#91ebca}
+body{margin:0;color:var(--ink);background:#10191f;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header,main{max-width:1120px;padding:0 28px;margin:auto}
+header{padding-top:40px;padding-bottom:24px}
+small,.number{color:var(--mint);font-size:12px;letter-spacing:.13em;font-weight:700;text-transform:uppercase}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.15;margin:10px 0}
+p{color:var(--dim);max-width:76ch}
+main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:38px;align-items:start;padding-bottom:80px}
+aside,article{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+aside{position:sticky;top:18px;display:grid;gap:12px;max-height:calc(100vh - 36px);overflow:auto}
+progress{width:100%;height:7px;accent-color:var(--mint);margin-bottom:6px}
+button,select,textarea{font:inherit;border:1px solid #53656e;border-radius:9px;color:inherit;background:#101b22;padding:10px;width:100%;min-width:0}
+button,select,label,input{cursor:pointer}
+button{font-weight:600}
+button:hover,select:hover,label:hover{border-color:var(--mint)}
+button.primary{color:#102a24;background:var(--mint)}
+aside p,#notice,.why,.skip{font-size:14px}
+#notice{color:var(--mint)}
+section{scroll-margin:20px;margin-bottom:32px}
+h2{font-size:23px;margin-bottom:14px}
+article{margin-bottom:15px}
+h3{font-size:19px;line-height:1.35;margin:5px 0 17px}
+label{display:flex;align-items:baseline;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#142028}
+label:has(:checked){background:#193b35;border-color:var(--mint)}
+input{accent-color:var(--mint);margin:0;flex-shrink:0}
+label b{color:var(--dim)}
+em{display:inline-block;font-size:12px;font-style:normal;font-weight:650;background:#23463e;color:var(--mint);border-radius:6px;padding:2px 8px;margin-left:6px}
+.why{margin:14px 0}
+textarea{display:block;resize:vertical;min-height:50px}
+.skip{display:block;width:auto;background:none;border:0;color:var(--dim);padding:10px 0 0;margin-left:auto}
+.skip:hover{color:var(--ink)}
+@media(max-width:780px){
+header,main{padding-left:14px;padding-right:14px}
+header{padding-top:22px}
+main{display:block}
+aside{position:static;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:24px}
+aside>*:not(button){grid-column:1/-1}
+article,aside{padding:16px}
+button{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><small>Game Factory Kit &nbsp; / &nbsp; Интервью по концепту</small><h1 id="game"></h1><p id="concept"></p></header>
+<main>
+<aside>
+<strong id="count"></strong><progress id="progress" aria-label="Прогресс"></progress>
+<select id="jump" aria-label="Темы интервью"><option value="">Темы интервью</option></select>
+<p>Совет можно принять, уточнить или пропустить. Выбор за вами.</p>
+<button class="primary" id="copy">Скопировать ответы</button>
+<button id="save">Скачать TXT</button>
+<p>Вставьте ответы в чат игры или прикрепите файл. Отправки с этой страницы нет.</p>
+<div id="notice" role="status"></div>
+<textarea id="fallback" hidden rows="6" aria-label="Ответы для копирования"></textarea>
+</aside>
+<div id="topics"></div>
+</main>
+<script type="application/json" id="source">__DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("source").textContent), key="gfk.interview.__KEY__";
+const {game,concept,questions}=data;
+document.title=game+" · Интервью";
+$("game").textContent=game;
+$("concept").textContent=concept;
+const add=(parent,tag,text)=>{
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=text;
+  parent.append(el);
+  return el;
+};
+const answers=new Map(),groups=new Map();
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key))||{};}catch{}
+function stats(){
+  const n=[...answers.values()].filter(a=>a.choice || a.note.trim()).length;
+  $("count").textContent=questions.length?"Ответов "+n+" из "+questions.length:"Открытых вопросов нет";
+  $("progress").max=questions.length||1;
+  $("progress").value=n;
+  $("copy").disabled=$("save").disabled=!n;
+}
+function remember(){
+  stats();
+  $("fallback").hidden=true;
+  try{
+    localStorage.setItem(key,JSON.stringify(Object.fromEntries(answers)));
+    $("notice").textContent="Сохранено в этом браузере";
+  }catch{$("notice").textContent="Сохранение недоступно. Скачайте ответы перед закрытием.";}
+}
+for(const {id,group,q,options,rec,why} of questions){
+  if(!groups.has(group)){
+    const section=add($("topics"),"section");
+    section.id="topic-"+groups.size;
+    add(section,"h2",group);
+    add($("jump"),"option",group).value=section.id;
+    groups.set(group,section);
+  }
+  const card=add(groups.get(group),"article");
+  add(card,"div","Вопрос "+String(id).padStart(2,"0")).className="number";
+  add(card,"h3",q);
+  const old=saved[id],letters="АБВ".slice(0,options.length);
+  const answer={choice:[...letters].includes(old?.choice)?old.choice:"",note:typeof old?.note==="string"?old.note:""};
+  answers.set(id,answer);
+  options.forEach((value,i)=>{
+    const label=add(card,"label"),radio=add(label,"input"),letter=letters[i];
+    radio.type="radio";radio.name="q"+id;radio.value=letter;radio.checked=answer.choice===letter;
+    radio.onchange=()=>{answer.choice=letter;remember();};
+    add(label,"b",letter);
+    const span=add(label,"span",value);
+    if(letter===rec)add(span,"em","Совет");
+  });
+  add(card,"p","Почему "+rec+" · "+why).className="why";
+  const note=add(card,"textarea");
+  note.rows=2;note.placeholder="Свой ответ или уточнение";note.value=answer.note;
+  note.setAttribute("aria-label",note.placeholder+" · "+id);
+  note.oninput=()=>{answer.note=note.value;remember();};
+  const skip=add(card,"button","Пропустить");
+  skip.className="skip";
+  skip.onclick=()=>{
+    for(const radio of card.querySelectorAll("input"))radio.checked=false;
+    answer.choice=note.value=answer.note="";remember();
+  };
+}
+stats();
+$("jump").onchange=e=>{if(e.target.value)$(e.target.value).scrollIntoView();e.target.value="";};
+function report(){
+  const lines=[game+" · Интервью по концепту",concept], skipped=[];
+  for(const {id,group,q,options} of questions){
+    const {choice,note}=answers.get(id);
+    if(!choice && !note.trim()){skipped.push(id);continue;}
+    lines.push("",group+" · "+id+". "+q);
+    if(choice)lines.push(choice+" — "+options["АБВ".indexOf(choice)]);
+    if(note.trim())lines.push(note.trim());
+  }
+  if(skipped.length)lines.push("","Без ответа — "+skipped.join(", "));
+  return lines.join("\r\n");
+}
+$("copy").onclick=async()=>{
+  const text=report();
+  try{await navigator.clipboard.writeText(text);$("notice").textContent="Скопировано. Вставьте в чат игры.";}
+  catch{
+    const box=$("fallback");box.hidden=false;box.value=text;box.select();
+    $("notice").textContent="Скопируйте выделенный текст вручную.";
+  }
+};
+$("save").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+report()],{type:"text/plain;charset=utf-8"}));
+  a.download="Интервью — "+game.replace(/[\\/:*?"<>|]/g,"_")+".txt";
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+</script>
+</body>
+</html>

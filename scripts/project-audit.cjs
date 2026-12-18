@@ -180,6 +180,23 @@ function audit(root,plan) {
       stages[n.id].remaining.push(decision[n.id][1]);
     if(finding && !valid)stages[n.id].remaining.push("Доказательства изменились. Обновите аудит проекта.");
   }
+  if(stages.concept){
+    const text=(meaningful.concept||"").replace(/^\s*(?:Статус|Status):.*$/gim,"").trim();
+    const documents=stages.concept.documents, drafts=[];
+    // Existing games may keep their GDD in HTML. The interview itself is never a concept.
+    for(const name of new Set([state.main_concept,...documents])){
+      if(typeof name!=="string" || name.startsWith("docs/game/interview/") ||
+         !(name===state.main_concept ? /\.(?:html|md|txt)$/i : /\.html$/i).test(name))continue;
+      try{
+        const body=readText(docPath(root,name));
+        if(!body.trim() || (documents.includes(name) && !/\.html$/i.test(name)))continue;
+        drafts.push([name,body]);
+        if(!documents.includes(name))documents.push(name);
+      }catch{warnings.push("Недоступен концепт: "+name);}
+    }
+    if(text || drafts.length)stages.concept.draftHash=require("node:crypto").createHash("sha256")
+      .update(JSON.stringify([state.idea_revision,text,drafts])).digest("hex");
+  }
   const notes=files.filter(f=>/(^|\/)(?:\d{4}-\d{2}-\d{2}-)?handoff\.md$/i.test(f)).sort().reverse();
   const checkpoint=notes[0] && readText(docPath(root,notes[0])).match(/^(?:Дальше|Следующий шаг|Next step):\s*(.+)$/im)?.[1];
   const nextAction=checkpoint || (typeof state.next_action==="string" && state.updated_at?state.next_action:"");

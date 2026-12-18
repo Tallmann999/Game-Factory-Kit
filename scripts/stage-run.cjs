@@ -8,6 +8,7 @@ const {safeFile}=require("./robocop-board.cjs");
 const {audit,docPath}=require("./project-audit.cjs");
 const {codexCommand}=require("./run-pipeline.cjs");
 const runtime=require("./codex-runtime.cjs");
+const interview=require("../skills/game-design/scripts/interview.cjs");
 const {checkDiagram,ordered,unfinishedInputs,upgradePlan,platformLabel,extraSkills,assetOffer,policies}=require("../docs/pipeline/model.js");
 
 const uuid=/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
@@ -117,6 +118,7 @@ function makePrompt(plan,node,analysis,task) {
     plan.workflowVersion===2?"Соблюдай порядок нового проекта из game-creator/SKILL.md. Прочитай docs/game/state.json, если он есть. Запиши решение и его поле состояния только после ответа автора. Если для решения нужен ответ, верни waiting с конкретными вариантами.":"",
     "Исходные документы: "+([...docs].join("\n")||"найди в проекте"),"Входы: "+inputs.map(n=>n.title+" — "+(n.report||n.result)).join("\n"),
     "Текущий результат: "+(node.report||"пока нет")+". Прогресс этапа: "+analysis.stages[node.id].percent+"%.",
+    node.id==="concept"?"Сохрани описание концепта или прочитай готовое. Только при вызове интервью обязательно следуй "+path.join(__dirname,"../skills/game-design/SKILL.md")+". Анкету в чат не выводи, дай ссылку на "+interview.page+".":"",
     node.id==="research"?"Сравни реальные игры, приложи ссылки и отдели наблюдения от проверяемой гипотезы. Сохрани выводы и предложения автору в документе исследования (например, docs/game/research.md). Авторский концепт меняется отдельным поручением.":"",
     "Сохрани результаты этого шага в общих документах игры. Соблюдай инструкции проекта. Не переходи к следующему этапу и не редактируй .game-factory. Реализацию и публикацию F-ID поручает доска фич с выбранной Git-веткой; не обходи её.",
     "Для карточки: status=done только когда выполнен критерий ВСЕГО этапа; partial если выполнена часть; waiting если нужен ответ автора. В summary укажи факт и проверку, в documents — реальные относительные пути к итоговым документам, в remaining — следующий шаг или вопрос, в progress — подтверждённый процент этапа."].filter(Boolean).join("\n\n");
@@ -129,9 +131,10 @@ function launchWorker(root,stage) {
   catch(e){child.kill();throw e;}
   return {pid:child.pid,identity:{...record,group:true},begin:id=>child.send({root,stage,id},()=>{if(child.connected)child.disconnect();})};
 }
-function start(root,{plan,revision,stageId,requestId,mode="auto"},launch=launchWorker) {
+function start(root,{plan,revision,stageId,requestId,mode="auto",action},launch=launchWorker) {
   if(typeof stageId!=="string" || !uuid.test(requestId))throw Error("Некорректный запуск этапа.");
   if(!["auto","desktop"].includes(mode))throw Error("Неизвестный способ запуска.");
+  if(action!==undefined && (action!=="interview" || stageId!=="concept"))throw Error("Неизвестное действие этапа.");
   checkDiagram(plan);upgradePlan(plan);ordered(plan);
   const isAudit=stageId==="@audit";
   const node=isAudit?{id:stageId,description:"Провести аудит всех этапов проекта"}:plan.nodes.find(n=>n.id===stageId);
@@ -147,7 +150,11 @@ function start(root,{plan,revision,stageId,requestId,mode="auto"},launch=launchW
     const analysis=audit(root,plan);
     checkStageInputs(root,read(root).plan,stageId);
     checkStageInputs(root,plan,stageId,analysis);
-    const task=node.remaining?.trim() || node.description.trim() || node.result;
+    const draftHash=action==="interview"?analysis.stages.concept.draftHash:undefined;
+    if(action==="interview" && !draftHash)throw Error("Сначала сохраните описание концепта.");
+    const task=action==="interview"?
+      "action=interview. Прочитай описанный концепт. Подготовь только "+interview.source+" по правилам game-design. Сгруппируй открытые вопросы по темам, дай варианты и объясни каждый совет. Не меняй концепт. Верни waiting с JSON в documents. Конструктор сам создаст и откроет HTML.":
+      node.remaining?.trim() || node.description.trim() || node.result;
     const prompt=isAudit?["Используй $game-project-audit. Прочитай "+path.join(__dirname,"../skills/game-project-audit/SKILL.md")+".",
       "Работай только в этой игре. Исследуй существующие материалы, включая созданные до установки набора. Верни оценку каждого ID с путями и проверяемыми фактами. Конструктор сам сохранит отчёт. Файлы игры не редактируй.",
       "В evidence.path указывай точный относительный путь с /, без номера строки или #якоря. В fact запиши сам факт. Из скрытых каталогов допускается только .game-factory/pipeline.json для подтверждения выбора автора.",
@@ -155,9 +162,9 @@ function start(root,{plan,revision,stageId,requestId,mode="auto"},launch=launchW
     const diagnostics=mode==="auto" && launch===launchWorker?runtime.preflight():null;
     const next=isAudit?read(root).revision:save(root,revision,plan);
     if(isAudit && next!==revision)throw Error("Схема изменилась. Обновите проект перед аудитом.");
-    if(mode==="desktop" && previous?.status==="draft" && previous.prompt===prompt && previous.revision===next)
+    if(mode==="desktop" && previous?.status==="draft" && previous.draftHash===draftHash && previous.prompt===prompt && previous.revision===next)
       return {run:publicJob(previous),revision:next};
-    const job={id:requestId,stage:stageId,mode,revision:next,task,prompt,status:"starting",threadId:"",message:"Фоновое задание запускается. Ход работы будет в карточке, ссылка на чат появится после его создания.",documents:[],
+    const job={id:requestId,stage:stageId,mode,action,draftHash,revision:next,task,prompt,status:"starting",threadId:"",message:"Фоновое задание запускается. Ход работы будет в карточке, ссылка на чат появится после его создания.",documents:[],
       startedAt:now(),lastEventAt:now(),phase:"starting",diagnostics,
       timeoutSeconds:setting("GFK_STAGE_TIMEOUT_SECONDS",1800,30,28800),stallSeconds:setting("GFK_STAGE_STALL_SECONDS",180,5,3600),
       original:{status:node.status,progress:node.progress,remaining:node.remaining,report:node.report}};
@@ -273,7 +280,22 @@ async function finishStage(root,job,result) {
       }
     }
 }
-async function perform(root,stage,id,worker=execute,open=openDesktop,alreadyLocked=false) {
+function prepareInterview(root,job,result){
+  const {plan}=require("./project.cjs").read(root);
+  const analysis=audit(root,plan);
+  checkStageInputs(root,plan,job.stage,analysis);
+  if(!job.draftHash || job.draftHash!==analysis.stages.concept?.draftHash)
+    throw Error("Концепт изменился. Соберите интервью ещё раз.");
+  if(!Array.isArray(result.documents) || !result.documents.includes(interview.source))
+    throw Error("Исполнитель не передал "+interview.source+".");
+  const file=interview.build(root);
+  result.documents=[interview.source,interview.page];
+  result.status="waiting";
+  result.progress=Math.min(99,analysis.stages.concept.percent);
+  result.remaining="Пришлите ответы из анкеты в чат игры текстом или файлом TXT.";
+  return file;
+}
+async function perform(root,stage,id,worker=execute,open=openDesktop,alreadyLocked=false,openInterview=interview.openPage) {
   const file=jobFile(root,stage),job=load(root,stage);
   if(job?.id!==id || !["starting","running","stalled"].includes(job.status))return;
   let heartbeat;
@@ -297,7 +319,16 @@ async function perform(root,stage,id,worker=execute,open=openDesktop,alreadyLock
       const current=load(root,stage);
       if(current?.id!==id || !["starting","running","stalled"].includes(current.status))return;
       if(stage==="@audit")finishAudit(root,current,result);
-      else await finishStage(root,current,result);
+      else if(current.action==="interview"){
+        const file=prepareInterview(root,current,result);
+        await finishStage(root,current,result);
+        try{
+          await openInterview(file);
+          current.opening={status:"requested",message:"Анкета передана браузеру. "+interview.page};
+        }catch{
+          current.opening={status:"failed",message:"Откройте анкету вручную. "+file};
+        }
+      }else await finishStage(root,current,result);
       current.finishedAt=now();current.phase="finished";store(file,current);
       fs.rmSync(safeFile(root,directory+"/"+id+".result.json"),{force:true});
     },alreadyLocked);
@@ -306,7 +337,7 @@ async function perform(root,stage,id,worker=execute,open=openDesktop,alreadyLock
     current.status="failed";current.message=runtime.clean(e.message||e,1800);current.finishedAt=now();store(file,current);
   },alreadyLocked);}finally{clearInterval(heartbeat);}
   const current=load(root,stage);
-  if(current?.id===id && current.mode!=="desktop" && current.threadId && !active(current.status) && current.status!=="cancelled"){
+  if(current?.id===id && !current.opening && current.mode!=="desktop" && current.threadId && !active(current.status) && current.status!=="cancelled"){
     let opening;
     try{await open(current.threadId);opening={status:"requested",message:"Ссылка передана системе. Если окно не появилось, откройте чат по ссылке или найдите ID в Codex."};}
     catch(e){opening={status:"failed",message:runtime.clean(e.message)};}

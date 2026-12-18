@@ -81,7 +81,19 @@ function stageDetails(n) {
   $("stageGate").textContent=closed.length?"Следующий запуск после: "+closed.map(n=>n.title).join(", "):"Предыдущие этапы пройдены или не требуются.";
   $("documentList").replaceChildren(...(info.documents.length?info.documents.map(name=>{
     const li=el("li");if(connectedProject && projectData?.stages[n.id]?.documents.includes(name)) {
-      const a=el("a",name);a.href="/api/document?path="+encodeURIComponent(name);a.target="_blank";a.rel="noopener";li.append(a);
+      if(name==="docs/game/interview/index.html"){
+        const open=el("button","Открыть анкету ещё раз ↗");
+        open.type="button";
+        open.onclick=async()=>{
+          try{
+            const r=await fetch("/api/interview/open",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+            if(!r.ok)throw Error((await r.json()).error);
+          }catch{$("detailError").textContent="Откройте в папке игры "+name;}
+        };
+        li.append(open);
+      }else{
+        const a=el("a",name);a.href="/api/document?path="+encodeURIComponent(name);a.target="_blank";a.rel="noopener";li.append(a);
+      }
     }else li.textContent=name;
     for(const proof of info.evidence||[])if(proof.path===name)li.append(el("p",proof.fact));
     return li;
@@ -122,6 +134,14 @@ function displayRun(stage,run){
   button.hidden=!connectedProject || !projectData?.stageRuns;
   const busy=submitting || runActive(run?.status) || (!isAudit && blockers(stage).length>0);
   button.disabled=busy || runtimeStatus?.available===false;
+  if(!isAudit){
+    $("interviewPanel").hidden=stage!=="concept";
+    const ready=!!projectData?.stages.concept?.draftHash;
+    $("runInterview").disabled=busy || button.hidden || !ready;
+    $("interviewHint").textContent=button.hidden?"Подключите игру или скажите в чате «Давай интервью».":
+      !ready?"Сначала сохраните описание игры в concept.md или привяжите документ концепта.":
+      "Откроется HTML с темами, вариантами и советами. Пришлите ответы в чат текстом или файлом TXT.";
+  }
   const desktop=$(isAudit?"desktopAudit":"desktopStage");
   desktop.hidden=button.hidden || !projectData?.desktopChat;desktop.disabled=busy;
   const labels={draft:"Ждёт отправки в Codex",starting:"Запускается",running:"В работе",stalled:"Давно нет новых событий",cancelling:"Останавливается",cancelled:"Отменено",closed:"Чат отвязан",failed:"Ошибка запуска или выполнения",done:"Выполнено",partial:"Шаг выполнен",waiting:"Нужен ответ"};
@@ -185,7 +205,7 @@ function displayRun(stage,run){
     info.append(document.createTextNode(" "),detach);
   }
 }
-async function launchStep(next,stage,mode="auto"){
+async function launchStep(next,stage,mode="auto",action){
   if(submitting || conflict)return;
   const error=$(stage==="@audit"?"auditError":"detailError");
   submitting=true;editSequence++;error.textContent="";
@@ -193,10 +213,10 @@ async function launchStep(next,stage,mode="auto"){
   try{
     await writeQueue;
     if(conflict)throw Error("Обновите страницу после сохранения локальных правок.");
-    const key=JSON.stringify([stage,mode,projectRevision,next]);
+    const key=JSON.stringify([stage,mode,action,projectRevision,next]);
     if(launchIntent?.key!==key)launchIntent={key,id:crypto.randomUUID()};
     const response=await fetch("/api/stage-run",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({stageId:stage,requestId:launchIntent.id,revision:projectRevision,plan:next,mode})});
+      body:JSON.stringify({stageId:stage,action,requestId:launchIntent.id,revision:projectRevision,plan:next,mode})});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||"Не удалось запустить шаг.");
     launchIntent=null;plan=next;projectRevision=data.revision;projectData.stageRuns[stage]=data.run;

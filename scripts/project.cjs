@@ -110,11 +110,18 @@ function serve(root,{port=0,launch,guided=false}={}) {
       const startRun=req.method==="POST" && url.pathname==="/api/stage-run";
       const detachRun=req.method==="POST" && url.pathname==="/api/stage-run/detach";
       const cancelRun=req.method==="POST" && url.pathname==="/api/stage-run/cancel";
-      if(startRun || detachRun || cancelRun || (req.method==="PUT" && url.pathname==="/api/project")) {
+      const reopen=req.method==="POST" && url.pathname==="/api/interview/open";
+      if(reopen || startRun || detachRun || cancelRun || (req.method==="PUT" && url.pathname==="/api/project")) {
         if(req.headers.origin!==origin || req.headers["content-type"]!=="application/json")return send(403,"{}");
         const chunks=[];let size=0;
         for await(const chunk of req){size+=chunk.length;if(size>4*1024*1024)return send(413,"{}");chunks.push(chunk);}
         const body=JSON.parse(Buffer.concat(chunks));
+        if(reopen){
+          const interview=require("../skills/game-design/scripts/interview.cjs");
+          if(!snapshot(root).stages.concept?.documents.includes(interview.page))return send(404,"{}");
+          await interview.openPage(interview.build(root));
+          return send(200,"{}");
+        }
         if(detachRun)return send(200,JSON.stringify(await require("./stage-chat.cjs").detach(root,body.stageId,body.requestId)));
         if(cancelRun)return send(200,JSON.stringify(await runs.cancel(root,body.stageId,body.requestId)));
         if(startRun)return send(202,JSON.stringify(runs.start(root,body,launch)));
