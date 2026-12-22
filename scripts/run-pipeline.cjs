@@ -157,9 +157,16 @@ async function main(args, services={}) {
     console.log("Сохранено: "+statuses[n.status]+". Откройте обновлённый JSON в конструкторе.");
   } finally { fs.closeSync(lockFd);fs.unlinkSync(lock); }
 }
+// Scope model choice to Kit-launched sessions, never the user's global config.
+function modelArgs(env=process.env) {
+  const model=env.GFK_CODEX_MODEL?.trim() || "gpt-6.3-astra";
+  if(model==="inherit") return [];
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/.test(model)) throw Error("Некорректное значение GFK_CODEX_MODEL");
+  return ["--model",model];
+}
 function launchCodex(project,prompt) {
   const [bin,...prefix]=codexCommand();
-  return spawnSync(bin,[...prefix,"-s","workspace-write","--",prompt],{cwd:project,stdio:"inherit",shell:false});
+  return spawnSync(bin,[...prefix,...modelArgs(),"-s","workspace-write","--",prompt],{cwd:project,stdio:"inherit",shell:false});
 }
-module.exports={main,codexCommand};
+module.exports={main,codexCommand,modelArgs};
 if (require.main===module) main(process.argv.slice(2)).catch(error=>{console.error(error.message);process.exitCode=1;});

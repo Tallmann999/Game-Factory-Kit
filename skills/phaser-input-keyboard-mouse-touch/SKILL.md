@@ -4,6 +4,8 @@ description: "Use this skill when handling user input in Phaser 4. Covers keyboa
 ---
 
 # Input: Keyboard, Mouse, Touch, and Gamepad
+
+Trace a single gesture through press, release and cancellation. Repeat after blur and resume to detect stuck keys, duplicate listeners or mismatched pointer coordinates.
 > Phaser provides a unified input system accessed via `this.input` in any Scene. It supports keyboard polling and events, mouse/pointer interaction with Game Objects (click, hover, drag), multi-touch, mouse wheel, and gamepad input. Input can be handled through event listeners or by polling state each frame.
 
 **Key source paths:** `src/input/InputPlugin.js`, `src/input/Pointer.js`, `src/input/keyboard/KeyboardPlugin.js`, `src/input/keyboard/keys/Key.js`, `src/input/keyboard/keys/KeyCodes.js`, `src/input/keyboard/combo/KeyCombo.js`, `src/input/gamepad/GamepadPlugin.js`, `src/input/gamepad/Gamepad.js`, `src/input/events/`, `src/input/keyboard/events/`

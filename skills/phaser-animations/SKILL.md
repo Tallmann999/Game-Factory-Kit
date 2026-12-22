@@ -5,6 +5,8 @@ description: "Use this skill when creating or controlling sprite animations in P
 
 # Phaser 4 -- Sprite Animations
 
+Play the same clip twice and after scene restart. Check frame keys and listener lifetime; a repeated completion event must not duplicate a gameplay reward.
+
 > AnimationManager (global), AnimationState (per-sprite), creating animations from spritesheets and atlases, playing/pausing/chaining, animation events, frame callbacks.
 
 **Related skills:** https://github.com/phaserjs/phaser/blob/02d8931b626d9764c133cbb3fbf99966c03c757c/skills/sprites-and-images/SKILL.md, https://github.com/phaserjs/phaser/blob/02d8931b626d9764c133cbb3fbf99966c03c757c/skills/loading-assets/SKILL.md

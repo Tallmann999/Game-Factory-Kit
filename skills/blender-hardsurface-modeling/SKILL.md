@@ -9,6 +9,8 @@ metadata:
 
 # Hard-Surface Modeling
 
+Inspect the tightest bevel and a broad face in grazing light at target scale. Distinguish normal artifacts from topology before applying modifiers.
+
 The execution model is in `blender-core`. Run `blender-asset-qa` after every modeling pass.
 
 ## Pick the workflow first

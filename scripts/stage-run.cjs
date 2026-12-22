@@ -6,7 +6,7 @@ const {fork,spawn}=require("node:child_process");
 const {createInterface}=require("node:readline");
 const {safeFile}=require("./robocop-board.cjs");
 const {audit,docPath}=require("./project-audit.cjs");
-const {codexCommand}=require("./run-pipeline.cjs");
+const {codexCommand,modelArgs}=require("./run-pipeline.cjs");
 const runtime=require("./codex-runtime.cjs");
 const interview=require("../skills/game-design/scripts/interview.cjs");
 const {checkDiagram,ordered,unfinishedInputs,upgradePlan,platformLabel,extraSkills,assetOffer,policies}=require("../docs/pipeline/model.js");
@@ -207,7 +207,7 @@ async function execute(root,job,onThread,onProgress,onEvent=()=>{},onCli=()=>{})
   const out=safeFile(root,directory+"/"+job.id+".result.json");
   const isAudit=job.stage==="@audit";
   const helper=path.join(__dirname,"stage-chat.cjs");
-  const args=[...prefix,...(job.stage==="research"?["--search"]:[]),"-a","never",
+  const args=[...prefix,...modelArgs(),...(job.stage==="research"?["--search"]:[]),"-a","never",
     "-c","mcp_servers.gfk_card.command="+JSON.stringify(process.execPath),
     "-c","mcp_servers.gfk_card.args="+JSON.stringify([helper,"mcp",job.stage,job.id,root]),
     "-c",'mcp_servers.gfk_card.tools.submit_result.approval_mode="approve"',

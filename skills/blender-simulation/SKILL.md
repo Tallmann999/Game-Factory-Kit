@@ -9,6 +9,8 @@ metadata:
 
 # Simulation
 
+Probe start, interaction and settle frames in order. Verify cache ownership and frame range before rebaking; do not invalidate another shot’s cache.
+
 The execution model is in `blender-core`. Procedural sim zones are in `blender-geometry-nodes`.
 
 ## One call

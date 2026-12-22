@@ -9,6 +9,8 @@ metadata:
 
 # Time of Day & Atmosphere
 
+Compare identical framing at two times with fixed exposure. For cycles also sample the wrap point for discontinuous sun direction or sky intensity.
+
 The execution model is in `blender-core`. Studio and product lighting are in `blender-lighting-lookdev`, render settings in `blender-rendering`, and rain, snow, wetness and lightning in `blender-weather-fx`.
 
 ## One call

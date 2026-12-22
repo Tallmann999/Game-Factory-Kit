@@ -9,6 +9,8 @@ metadata:
 
 # PBR Materials
 
+Trace sampled channels to shader inputs. Test a neutral light and verify color space and normal orientation before compensating with roughness or exposure.
+
 The execution model is in `blender-core`. Measured values are in [references/pbr-values.md](references/pbr-values.md).
 
 ## Fast paths

@@ -1,10 +1,12 @@
 ---
 name: "playwright"
-description: "Use when the task requires automating a real browser from the terminal (navigation, form filling, snapshots, screenshots, data extraction, UI-flow debugging) via `playwright-cli` or the bundled wrapper script."
+description: "Browser automation via Playwright CLI. Use for terminal-driven navigation, form interactions, screenshots and browser flow debugging."
 ---
 
 
 # Playwright CLI Skill
+
+Re-snapshot after navigation or DOM replacement before reusing element references. Confirm the user-visible postcondition, not just a successful click.
 
 For terminal browser automation use `playwright-cli`. Prefer the project's
 existing browser environment or connected browser tools when available. The

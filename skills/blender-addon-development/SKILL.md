@@ -9,6 +9,8 @@ metadata:
 
 # Add-on (Extension) Development
 
+Test enable → disable → enable in an isolated profile. Compare registered classes, handlers and keymaps with baseline; packaging alone does not establish clean unload.
+
 The execution model is in `blender-core`. Start from `assets/addon_template/` (validated, built, and registered in CI): `blender_manifest.toml`, `__init__.py`, `operators.py`, `ui.py`.
 
 ## Procedure

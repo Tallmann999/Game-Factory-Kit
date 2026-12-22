@@ -5,6 +5,8 @@ description: "Use this skill when using the Phaser 4 DataManager to store custom
 
 # DataManager
 
+Identify the state owner and intended lifetime. Write through its API, observe the subscriber, then restart the scene and compare retained versus reset keys.
+
 > Phaser's DataManager provides key-value storage with event-driven change tracking. It operates at three levels: per-GameObject (`sprite.setData`/`getData`), per-Scene (`this.data`), and global (`this.registry`). Every set/change/remove operation emits events, enabling reactive data binding between game systems without tight coupling.
 
 **Key source paths:** `src/data/DataManager.js`, `src/data/DataManagerPlugin.js`, `src/data/events/`, `src/gameobjects/GameObject.js` (setData/getData/incData/toggleData)

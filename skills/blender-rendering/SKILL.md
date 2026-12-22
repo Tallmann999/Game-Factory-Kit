@@ -9,6 +9,8 @@ metadata:
 
 # Rendering
 
+Probe a representative frame with final camera and output settings. Check dimensions, alpha and missing resources; distinguish preview timing from a final sequence estimate.
+
 The execution model is in `blender-core`. Scene lighting and cameras are in `blender-lighting-lookdev`.
 
 ## One call

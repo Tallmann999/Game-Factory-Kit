@@ -9,6 +9,8 @@ metadata:
 
 # Scene Setup & Hygiene
 
+Snapshot world transforms and linked data users before reorganizing. Check that reparenting preserves placement and that shared assets remain linked.
+
 The execution model and verification steps are in `blender-core`.
 
 ## Procedure

@@ -9,6 +9,8 @@ metadata:
 
 # Export Pipelines
 
+Reimport one exported asset into a clean scene and compare axes, dimensions, material slots and requested clips. Report engine import separately from Blender round-trip.
+
 The execution model is in `blender-core`. Run `blender-asset-qa` (and `blender-game-optimization` for budgets) **before** exporting.
 
 ## One call

@@ -4,6 +4,8 @@ description: "Use this skill when making a Phaser 4 game responsive or handling 
 ---
 
 # Scale and Responsive Design
+
+Compare CSS bounds, logical game size and pointer world coordinates before and after resize. Hit-test a corner target as well as the center.
 > How to use the ScaleManager for scaling, centering, fullscreen, orientation handling, and responsive resize in Phaser 4.
 
 **Key source paths:** `src/scale/ScaleManager.js`, `src/scale/const/`, `src/scale/events/`, `src/core/typedefs/ScaleConfig.js`

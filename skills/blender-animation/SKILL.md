@@ -9,6 +9,8 @@ metadata:
 
 # Animation
 
+Sample evaluated poses at contact, apex and loop seam. Check foot drift in world space and distinguish intentional root travel from a broken in-place cycle.
+
 The execution model is in `blender-core` (its `references/bpy-patterns.md` has verified keyframe/driver snippets). Rigs are in `blender-character-rigging`.
 
 ## 5.x data model (what changed)

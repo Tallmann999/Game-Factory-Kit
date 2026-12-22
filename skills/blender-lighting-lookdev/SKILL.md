@@ -9,6 +9,8 @@ metadata:
 
 # Lighting & Look-dev
 
+Lock camera, exposure and color management for comparisons. Vary one light at a time and inspect both shadow detail and clipped highlights.
+
 The execution model is in `blender-core`. Render settings are in `blender-rendering`. Full time-of-day, night and fog environments are in `blender-time-of-day`.
 
 ## One call: presentation scene

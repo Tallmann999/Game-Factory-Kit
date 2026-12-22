@@ -9,6 +9,8 @@ metadata:
 
 # Sculpting
 
+Check silhouette from two views at the target distance before adding detail. Keep a reversible source before remeshing or losing subdivision levels.
+
 The execution model is in `blender-core`. The handoff goes to `blender-retopology-uv` → `blender-texture-baking`.
 
 ## Agents: what you can and can't do

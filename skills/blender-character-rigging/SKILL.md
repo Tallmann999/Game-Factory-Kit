@@ -9,6 +9,8 @@ metadata:
 
 # Character Rigging
 
+Compare rest and posed deformation at an extreme bend. Verify bind transforms and deform weights on a representative vertex before rebinding the entire mesh.
+
 The execution model is in `blender-core`. Faces and shape keys are in `blender-facial-shapekeys`, animation in `blender-animation`.
 
 ## Pipeline (scripts chain; each returns JSON)

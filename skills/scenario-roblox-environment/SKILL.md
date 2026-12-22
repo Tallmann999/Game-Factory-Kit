@@ -1,10 +1,12 @@
 ---
 name: scenario-roblox-environment
-description: "Use when building or lighting a Roblox map: graybox or blockout, level layout, landmarks, doors and walls, parts versus unions (CSG), collision fidelity, terrain (generate, sculpt, paint, water, Part to Terrain), MaterialVariants, custom terrain materials, PBR textures from Scenario, skyboxes, Lighting, Atmosphere, Clouds, bloom, color correction, day or night moods, interior light, scattering rocks, bushes and trees, level of detail (SLIM, RenderFidelity), per-model streaming or a streaming test, collision overlays, invisible walls, or texture sizes. Also when a map looks flat, foggy, too dark or plastic, grass pokes through floors, a doorway blocks players, content pops in or never unloads, a custom material disappears, or the sun lights the wrong side."
+description: "Build or diagnose Roblox environments: blockout, landmarks, terrain, collision, lighting, atmosphere, PBR materials, streaming, LOD and missing geometry. Use for map construction rather than art-direction approval."
 license: MIT
 ---
 
 # Roblox environment (builder, environment artist and lighter)
+
+Compare the spawn view and a distant landmark before and after streaming. Separate missing geometry from lighting or visibility issues before changing the map.
 
 Target: Roblox Studio (October 2026 build) on macOS, driven through the scenario-roblox-expert
 toolkit.

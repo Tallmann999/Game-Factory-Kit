@@ -1,6 +1,6 @@
 ---
 name: blender-core
-description: Foundation for any Blender 5.2+ task an agent drives - running bpy via MCP (live) or headless CLI, context overrides, locale-safe node lookup, enum discovery, 5.x API changes, verification. Use first for any Blender, bpy, .blend or 3D-asset request; routes to the specialized blender-* skills.
+description: "Blender 5.2+ bpy execution and specialist routing. Use for bpy setup, API discovery and execution, not engine-only tasks."
 license: MIT
 metadata:
   author: blender-agent-skills
@@ -9,6 +9,8 @@ metadata:
 ---
 
 # Blender Core (5.2 LTS+)
+
+Identify the active file, mode and selected datablocks before a write. Route by the requested deliverable; use a read-only probe when a live session and a disk copy disagree.
 
 ## Route to the specialized skill
 | Task | Skill |

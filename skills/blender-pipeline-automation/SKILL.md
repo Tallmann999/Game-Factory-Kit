@@ -9,6 +9,8 @@ metadata:
 
 # Pipeline Automation
 
+Run one representative input to a separate destination, verify the output opens and check a repeat run for naming collisions before scaling up.
+
 The execution model is in `blender-core` (`run_in_blender.py` finds Blender and prints only the JSON results).
 
 ## Batch one-liners

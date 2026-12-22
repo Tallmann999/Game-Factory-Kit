@@ -9,6 +9,8 @@ metadata:
 
 # Texture Baking (Cycles)
 
+Bake a small test patch across a seam and a recessed area. Check cage misses and normal direction on the low mesh before committing full resolution.
+
 The execution model is in `blender-core`. UVs come from `blender-retopology-uv` and materials from `blender-pbr-materials`.
 
 ## One call

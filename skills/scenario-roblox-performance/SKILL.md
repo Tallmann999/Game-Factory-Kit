@@ -1,10 +1,12 @@
 ---
 name: scenario-roblox-performance
-description: "Use when a Roblox experience is slow, laggy, stuttering, crashing or out of memory, or before shipping or updating one: my game lags on mobile, low FPS, frame spikes, server lag or low heartbeat, physics lag, network lag or high KB/s, memory leaks or memory that keeps growing, crashes on phones, long join or load times, too many parts, instances, draw calls or triangles, MicroProfiler, Script Profiler, Luau heap, Developer Console memory, Scene Analysis, StreamingEnabled tuning, performance budgets, and publishing, releasing an update, restarting servers or rolling back a version."
+description: "Roblox performance profiling and release readiness. Diagnose frame drops, memory, streaming, client/server load, device budgets, regressions and release gates using measured evidence."
 license: MIT
 ---
 
 # Roblox Performance and Release
+
+Compare the same camera route, device tier and warm-up window. Separate client frame time, server work and network stalls; do not extrapolate phone FPS from Studio.
 
 Target: Roblox Studio (October 2026 build) on macOS, driven through the scenario-roblox-expert
 toolkit.

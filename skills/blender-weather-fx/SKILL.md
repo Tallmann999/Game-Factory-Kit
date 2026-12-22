@@ -9,6 +9,8 @@ metadata:
 
 # Weather FX
 
+Compare effect off/on at one frame, then scrub through the camera path. Check emitter coverage and particle count at peak density.
+
 The execution model is in `blender-core`. Sky, sun/moon, fog and mood come from `blender-time-of-day`, so run `scene_mood.py` first, then add weather. Rendering settings are in `blender-rendering`.
 
 ## One call each

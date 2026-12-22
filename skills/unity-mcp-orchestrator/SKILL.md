@@ -1,9 +1,11 @@
 ---
 name: unity-mcp-orchestrator
-description: Orchestrate Unity Editor via MCP (Model Context Protocol) tools and resources. Use when working with Unity projects through MCP for Unity - creating/modifying GameObjects, editing scripts, managing scenes, running tests, or any Unity Editor automation. Provides best practices, tool schemas, and workflow patterns for effective Unity-MCP integration.
+description: "Unity Editor operations via MCP. Use to inspect scenes, edit objects and scripts or run Unity tests through a connected editor."
 ---
 
 # Unity-MCP Operator Guide
+
+Resolve the active project, scene and target identity before edits. After a domain reload reacquire objects and check fresh console entries before retrying a write.
 
 This skill helps you effectively use the Unity Editor with MCP tools and resources.
 

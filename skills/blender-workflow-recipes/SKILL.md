@@ -9,6 +9,8 @@ metadata:
 
 # Workflow Recipes
 
+Pick the shortest recipe that produces the requested asset. At each destructive boundary verify the intermediate mesh, UVs or rig needed by the next step.
+
 `S` = the skills folder. Every `.py` runs headless via `python S/blender-core/scripts/run_in_blender.py --blend F.blend S/<skill>/scripts/<x>.py -- ...`, or live via MCP import + `run()` (see `blender-core`). **Gate** = stop and fix before continuing. Save after every stage (`--save`).
 
 ## 1. Game prop, mid-poly (fast, no bake)

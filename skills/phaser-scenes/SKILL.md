@@ -5,6 +5,8 @@ description: "Use this skill when working with Phaser 4 scenes. Covers scene lif
 
 # Scenes
 
+Trace create, sleep, wake and shutdown only for the affected transition. Repeat it twice and check active timers, subscriptions and scene ownership.
+
 > Scenes are the organizational backbone of a Phaser game. Each Scene has its own lifecycle (init, preload, create, update), its own set of injected systems (this.add, this.input, this.cameras, etc.), and can be started, stopped, paused, slept, or run in parallel with other Scenes. The ScenePlugin (`this.scene`) controls all multi-scene orchestration.
 
 **Key source paths:** `src/scene/Scene.js`, `src/scene/Systems.js`, `src/scene/SceneManager.js`, `src/scene/ScenePlugin.js`, `src/scene/Settings.js`, `src/scene/const.js`, `src/scene/events/`, `src/scene/InjectionMap.js`

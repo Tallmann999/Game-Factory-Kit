@@ -9,6 +9,8 @@ metadata:
 
 # Asset QA (review gate)
 
+Audit the export selection against its target preset. Locate each blocker by object and measured violation; separate intentional open surfaces from accidental holes before proposing repairs.
+
 Never assume a generated or edited mesh is correct. Check it with numbers, then look at it.
 
 ## Procedure

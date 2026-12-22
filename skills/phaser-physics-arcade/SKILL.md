@@ -4,6 +4,8 @@ description: "Use this skill when using Arcade Physics in Phaser 4. Covers enabl
 ---
 
 # Arcade Physics
+
+Inspect body bounds separately from sprite bounds. Reproduce one sustained overlap and a re-entry; verify the intended damage cadence rather than counting every physics step as a hit.
 > Setting up and using Arcade Physics in Phaser 4 -- enabling physics in GameConfig, creating physics-enabled sprites/images/groups, velocity, acceleration, gravity, collisions (collide/overlap), world bounds, body properties, and collision categories.
 
 **Key source paths:** `src/physics/arcade/ArcadePhysics.js`, `src/physics/arcade/World.js`, `src/physics/arcade/Body.js`, `src/physics/arcade/StaticBody.js`, `src/physics/arcade/Factory.js`, `src/physics/arcade/components/`, `src/physics/arcade/events/`

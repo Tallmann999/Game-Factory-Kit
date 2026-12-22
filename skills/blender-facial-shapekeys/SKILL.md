@@ -9,6 +9,8 @@ metadata:
 
 # Facial Rig & Shape Keys
 
+Compare Basis, one expression and a combined pose on the same vertices. Verify zeroing the controls restores neutral without changing topology.
+
 The execution model is in `blender-core`. The body rig is in `blender-character-rigging`.
 
 ## Choose the approach

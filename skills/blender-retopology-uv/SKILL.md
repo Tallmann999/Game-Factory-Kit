@@ -9,6 +9,8 @@ metadata:
 
 # Retopology & UVs
 
+Compare checker distortion and texel density at intended size. Flag unintended overlap separately from mirrored or stacked islands.
+
 The execution model is in `blender-core`.
 
 ## Retopology

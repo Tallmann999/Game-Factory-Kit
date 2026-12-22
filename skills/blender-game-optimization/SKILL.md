@@ -9,6 +9,8 @@ metadata:
 
 # Game Optimization
 
+Compare evaluated triangles, material slots and silhouette at the same camera distance before and after reduction. Keep the original when the gain misses the target.
+
 The execution model is in `blender-core`. Always re-run `blender-asset-qa` after optimizing.
 
 ## Procedure

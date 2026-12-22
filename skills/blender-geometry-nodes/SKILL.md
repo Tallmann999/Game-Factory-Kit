@@ -9,6 +9,8 @@ metadata:
 
 # Geometry Nodes
 
+Test minimum and typical inputs on the evaluated graph. Compare instance and realized geometry counts; realize only when required downstream.
+
 The execution model is in `blender-core`. Build trees with `scripts/gn_builder.py`, a compact JSON spec that's far cheaper than raw bpy. Look up exact socket names first, because they change between versions:
 ```
 scripts/gn_builder.py -- --describe GeometryNodeDistributePointsOnFaces GeometryNodeInstanceOnPoints
